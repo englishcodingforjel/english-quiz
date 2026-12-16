@@ -145,10 +145,11 @@ el("wordDialog").onclose=()=>{clearTimeout(speechTimer);window.speechSynthesis?.
         if(option.value && !option.value.startsWith("grit")) book.add(option.cloneNode(true));
     }
     function screen(name) {
+        const movingBetweenCards=name==="deckPlay" && !el("deckPlay").hidden;
         resetPaper();clearTimeout(timer);clearTimeout(speechTimer);
         for(const id of ["deckSetup","deckPlay","deckDone"])el(id).hidden=id!==name;
         window.speechSynthesis?.cancel();
-        window.scrollTo(0,0);
+        if(!movingBetweenCards)window.scrollTo(0,0);
     }
     function select() {
         const first=Number(from.value),last=Number(to.value);
@@ -366,7 +367,7 @@ el("wordDialog").onclose=()=>{clearTimeout(speechTimer);window.speechSynthesis?.
     face.onpointerup=ev=>{
         if(!touch||frame||touch.id!==ev.pointerId)return;
         const dx=ev.clientX-touch.x,dy=ev.clientY-touch.y;
-        if(Math.abs(dx)>=8)swiped=true;
+        if(Math.hypot(dx,dy)>=8)swiped=true;
         if(swiped)drag(dx);
         settle(Math.abs(dx)>=48&&Math.abs(dx)>=Math.abs(dy)*1.4&&(dx<0||index>0));
     };

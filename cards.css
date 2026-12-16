@@ -10,7 +10,7 @@
 #deckStart:disabled{opacity:.45;cursor:default}
 #deckPlay #deckBar{width:100%;accent-color:var(--blue);height:9px;display:block;margin:4px 0 10px}
 #deckPlay .spread{min-height:42px}
-#deckFront{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;color:var(--text);perspective:1100px;touch-action:manipulation}
+#deckFront{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;color:var(--text);perspective:1100px}
 .flipSheet{display:grid;transform-style:preserve-3d}
 #deckFront.revealed .flipSheet{transform:rotateY(180deg);transition:transform .42s cubic-bezier(.23,.65,.28,1)}
 .deckFace{grid-area:1/1;display:grid;place-items:center;min-width:0;min-height:clamp(200px,39svh,365px);position:relative;border:1px solid var(--border);border-radius:18px;background:var(--bg);padding:52px 18px;box-shadow:0 5px var(--border);-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -66,7 +66,7 @@ body:has(#wordDialog[open]){overflow:hidden}
 #earStart:disabled,#earPrev:disabled{opacity:.45}
 .deckPrefs{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:8px 0;min-height:90px}
 #deckSetup #deckDelay{width:auto;margin:0 0 0 5px;padding:8px 4px}
-#deckFront{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#deckFront{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
 #deckFront .covered{color:transparent;background:#b73242;border-radius:10px;min-width:60%;text-shadow:none}
 #deckPlay .deckTools{flex-wrap:wrap;gap:0 8px;margin-bottom:6px}
 .deckTools button,#deckBadge{font-size:.8rem;padding:4px 0}
@@ -85,3 +85,6 @@ body:has(#wordDialog[open]){overflow:hidden}
     border-right:1px solid var(--border);box-shadow:9px 0 15px #001c2838
 }
 .paperShade{background:linear-gradient(90deg,#00151f40,transparent 13%)}
+
+/* Keep the grade row's space on short screens when the next card appears. */
+@media(max-height:740px){#deckPlay #deckBack[hidden]{display:block!important;visibility:hidden}}
