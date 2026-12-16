@@ -1,0 +1,77 @@
+/* Shared controls and compact study launcher */
+#goHome{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--text)}
+.topbar-right{align-items:center}
+#modeSelectionView .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#modeSelectionView .mode-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 4px;min-height:100px;line-height:1.3;font-size:clamp(.88rem,3.8vw,1rem);border:1px solid var(--border);background:var(--card);color:var(--text)}
+#modeSelectionView .mode-card::after{display:none}
+#modeSelectionView .mode-icon{width:42px;height:42px;flex:none}
+#modeSelectionView #homeListen .mode-icon{color:#176393;background:#dceefa}
+#modeSelectionView #selectGrammarBtn .mode-icon{background:#eae7ff;color:#5951a8}
+#modeSelectionView #selectInterpretationGameBtn .mode-icon{background:#fff0d5;color:#9b561b}
+#continueStudy{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px 18px;margin:12px 0 0;gap:12px;border-radius:14px;font-size:1rem}
+#continueStudy small{display:block;font-size:.79rem;font-weight:400;margin-top:3px;color:#defaf4}
+#modeSelectionView .mapHeading{margin:8px 0 4px}
+#modeSelectionView .mapHeading h3{margin:0}
+#modeSelectionView .duePanel{padding:11px 14px;margin:12px 0 6px;gap:6px}
+#modeSelectionView .duePanel small{font-size:.76rem}
+#modeSelectionView .duePanel:has(button[hidden]){background:none;padding:0 4px;color:var(--text-muted)}
+.duePanel:has(button[hidden]) strong{font-size:.86rem}
+.fold{border-block:1px solid var(--border);text-align:left;margin:12px 0;color:var(--text);font-size:.89rem}
+.fold summary{cursor:pointer;color:var(--blue);padding:14px 2px;font-weight:600}
+.fold[open]{padding-bottom:10px}
+#modeSelectionView .fold{margin:16px 0 -8px;border-bottom:none}
+#modeSelectionView .fold summary{color:var(--text-muted)}
+#modeSelectionView .announcement-list{padding:0;max-height:none}
+#menuView.weak-review-settings #vocabGuide{display:none}
+#menuView #quizExtras .toggle-row{margin:4px 0}
+#grammarFillCategoryView .mode-card{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;padding:12px;min-height:58px;font-size:.92rem}
+#grammarFillCategoryView .mode-icon{font-size:1.14rem;margin:0}
+#vocabStudySelectionView .deckLink{min-height:78px;padding:14px;gap:12px;font-size:1rem;border-radius:14px}
+#vocabStudySelectionView .mode-card{font-size:1rem;padding:15px 6px}
+#vocabStudySelectionView .mode-grid{margin-top:12px}
+#vocabStudySelectionView .mode-icon{display:block}
+#earSetup h2,#deckSetup h3{font-size:1.23rem}
+#earSetup .fold label{font-size:.82rem}
+#earSetup .fold{margin-top:2px}
+#deckResume{background:var(--blue-light);color:var(--blue)}
+#deckSetup #deckResume{margin-bottom:12px}
+#deckSetup #deckBlock{margin:0 0 12px}
+#deckSetup #deckInfo{margin:9px 0}
+#deckSetup .deckCheck{gap:4px}
+#deckSetup .deckCheck label{font-size:.83rem}
+.primary,.secondary,.segment-btn,.select{border-radius:13px;min-height:46px}
+.select{font-size:16px}
+button{touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline-offset:2px}
+body.dark-mode{--border:#446466;--text-muted:#bed3cf;--red:#ff9997;--action:#106d60}
+.dark-mode .secondary,.dark-mode .mode-card,.dark-mode .select{color:var(--text);background:var(--card);border-color:var(--border)}
+.dark-mode .segment-btn.active{background:var(--action);color:white}
+.dark-mode #modeSelectionView .mode-icon{filter:brightness(.87)}
+.dark-mode .summary::before{background:linear-gradient(115deg,#0b4945,#0a5248b5)}
+@media(max-width:540px){
+ .container{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .topbar{min-height:56px;padding:7px 12px}
+ .topbar h1{font-size:16px;gap:6px}
+ .topbar-right{gap:4px}
+ #topScore{font-size:12px}
+ #menuView #startBtn,#deckSetup #deckStart,#earSetup #earStart{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 4px 14px #002a2521}
+ #grammarFillCategoryView .mode-card{font-size:.84rem;gap:4px;padding:9px 6px}
+ #modeSelectionView .mapHeading button,.spread .plain{min-height:42px}
+}
+@media(prefers-reduced-motion:no-preference){
+ main>section:not(.hidden):not(#quizView){animation:enterView .16s ease-out}
+ @keyframes enterView{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+
+#modeSelectionView .mode-card:disabled,
+#modeSelectionView .mode-card:disabled:hover{
+    color:var(--text-muted)!important;background:var(--bg)!important;
+    border-color:var(--border)!important;box-shadow:none;cursor:not-allowed;
+    transform:none;opacity:.68;filter:grayscale(1)
+}
+
+#noticeDate{float:right;font-weight:400;font-size:.78rem}
+#notices .announcement-content{line-height:1.7}
+#announcementList li:first-child{background:var(--blue-light);padding:12px;border-radius:12px}
+#announcementList li:not(:first-child){border-radius:0;padding-left:12px;border-left:3px solid var(--border)}
+#olderList small{color:var(--text-muted)}

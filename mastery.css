@@ -1,0 +1,37 @@
+.mapHeading h3,#modeSelectionView .mapHeading h3{margin:0;font-size:1rem}
+.mapHeading{margin:10px 0}
+#masteryView{--learned:#098671;--learning:#e5a52b;--weak:#d86258;--new:#d6e0e0;text-align:left}
+.dark-mode #masteryView{--new:#486368;--learned:#49c8ad}
+#masteryView h2{font-size:1.1rem}
+#masteryView select{font-size:16px}
+#mapSummary{background:var(--bg);border-radius:16px;padding:16px;font-size:.86rem}
+#mapSummary strong{font-size:2rem;color:var(--blue)}
+.statusBar{display:flex;border-radius:9px;height:9px;overflow:hidden;margin:6px 0}
+#mapSummary .statusBar{height:13px;margin-bottom:15px}
+[data-state=mastered]{--shade:var(--learned)}
+[data-state=learning]{--shade:var(--learning)}
+[data-state=weak]{--shade:var(--weak)}
+[data-state=new]{--shade:var(--new)}
+.statusBar i,.mapStatus:before{background:var(--shade)}
+.mapLegend{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.mapLegend div{display:flex;justify-content:space-between;flex-wrap:wrap}
+.mapStatus{font-size:.8rem;white-space:nowrap}
+.mapStatus:before{display:inline-block;content:"";border-radius:50%;width:9px;height:9px;margin-right:5px}
+.mapHelp,#mapMatch{font-size:.8rem;color:var(--text-muted);margin:12px 0}
+.mapHelp summary{cursor:pointer}
+#mapControls{scroll-margin-top:10px}
+#mapControls label{font-size:.87rem;font-weight:bold}
+#mapFilter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#mapFilter button,.mapBlock,.mapWord{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:9px 1px;font-size:.79rem}
+#mapFilter b{display:block;font-size:1rem}
+#mapFilter button[aria-pressed=true],.mapBlock:hover,.mapWord:hover{background:var(--blue-light);border-color:var(--blue)}
+.mapActions{padding-top:12px}
+.mapActions #mapMode,.mapActions #mapStart{margin:0;width:50%;padding:11px 4px;font-size:.9rem}
+.mapActions #mapStart:disabled{opacity:.55}
+.mapBlock,.mapWord{font-size:.88rem;text-align:left;width:100%;display:block;margin-bottom:7px;padding:10px 12px}
+.mapWord{display:grid;grid-template-columns:32px 1fr auto;gap:5px;align-items:center;overflow-wrap:anywhere}
+.mapWord small{display:block;color:var(--text-muted)}
+.mapWord>span:last-child{text-align:right}
+.pronounce{font-family:"Segoe UI","Arial",sans-serif;line-height:1.6;color:var(--text-muted);margin-bottom:6px}
+.pronounce b{color:var(--blue);border-bottom:2px solid currentColor}
+@media(max-width:410px){#masteryView{padding:14px}#mapFilter button{font-size:11px}.mapLegend{gap:7px;font-size:.77rem}#mapSummary{padding:10px}}

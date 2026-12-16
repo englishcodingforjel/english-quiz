@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 156">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ade3df"/><stop offset="1" stop-color="#fff6d9"/></linearGradient>
+  <path id="tree" d="M0 0l11-38 11 38z"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h500v156H0z"/>
+ <circle cx="379" cy="73" r="40" fill="#ffcd67"/>
+ <path fill="#fff" opacity=".8" d="M32 52q4-12 21-11a20 20 0 0140 2q18-2 21 9zM404 34q3-9 15-8a14 14 0 0128 2q12-2 15 6z"/>
+ <path fill="#87c9b1" d="M0 91Q70 56 173 108T391 91Q460 55 500 61V156H0Z"/>
+ <path fill="#4da78f" d="M0 85C102 91 130 162 268 113S414 87 500 125V156H0Z"/>
+ <path fill="#19796e" d="M0 137Q66 96 204 135T500 93V156H0Z"/>
+ <g fill="#105853"><use href="#tree" x="26" y="136"/><use href="#tree" transform="translate(43 136) scale(1.5)"/><use href="#tree" x="70" y="134"/><use href="#tree" transform="translate(443 125) scale(1.35)"/><use href="#tree" x="467" y="120"/><path d="M0 117Q80 127 147 156H0ZM500 110Q432 121 373 156H500Z"/></g>
+ <path d="M85 105C191 115 193 34 154 56S178 119 235 76" fill="none" stroke="#176d68" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+ <path fill="#fff" d="M194 48L307 22 263 91 246 73 228 82 228 63Z"/>
+ <path fill="#459f9e" d="M228 63L307 22 236 65 228 82Z"/>
+ <path fill="#b4d7d6" d="M236 65L307 22 263 91Z"/>
+ <path fill="#195a60" d="M236 65L246 73 228 82Z"/>
+</svg>

@@ -2,17 +2,23 @@
 <html lang="ja">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow">
     <title>英単語学習補助クイズ</title>
     <link rel="stylesheet" href="styles.css?v=20260514-typing-nowrap">
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="preview.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="cards.css">
+    <link rel="stylesheet" href="mastery.css">
+    <link rel="stylesheet" href="home.css">
 </head>
 <body>
     <header class="topbar">
         <h1 id="topTitle">英単語クイズ</h1>
         <div class="topbar-right">
-            <button id="themeToggle" class="theme-btn">🌙</button>
+            <button id="goHome" class="plain" hidden aria-label="ホームへ戻る"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg></button>
+            <button id="themeToggle" class="theme-btn" aria-label="ライト・ダークモード切り替え">🌙</button>
             <div id="topScore"></div>
         </div>
     </header>
@@ -24,42 +30,115 @@
         </div>
     </div>
 
+    <p id="storageWarning" role="alert" hidden></p>
+    <dialog id="historyDialog" closedby="any" aria-labelledby="historyTitle">
+        <div class="spread"><h2 id="historyTitle">学習記録</h2><button class="plain" id="closeHistory">閉じる ×</button></div>
+        <div class="numbers" id="totals"></div>
+        <div class="spread"><h3>直近7日間</h3><label>1日の目標 <input type="number" min="1" max="999" id="dailyGoal"> 問</label></div>
+        <div id="week"></div>
+        <h3>形式別の成績</h3>
+        <div id="modeStats"></div>
+        <details><summary>教材別の成績</summary><div id="bookStats"></div></details>
+        <details><summary>次の復習予定</summary>
+            <p>単語は解答形式別、文法は問題別に記録します。間違えたら10分後、正解が続くと1・3・7・14・30・60日後に復習します。ヒントや解答時間でも間隔を調整します。</p>
+            <div id="forecast"></div>
+        </details>
+        <details><summary>バックアップと復元</summary>
+            <p>解答履歴、苦手単語、復習予定、目標をJSON形式で保存します。ブラウザのデータを消す前に書き出してください。</p>
+            <button class="secondary" id="exportData">履歴を書き出す</button>
+            <button class="secondary" id="importData">ファイルから復元</button>
+            <input hidden id="backupFile" type="file" accept=".json,application/json">
+            <button class="secondary" id="undoData" hidden>直前の復元・削除を取り消す</button>
+            <button class="plain" id="eraseData">v8の履歴を削除</button>
+            <p id="backupMessage" role="status"></p>
+        </details>
+        <div class="spread"><h3>解答履歴</h3><label><input id="onlyErrors" type="checkbox"> 間違いのみ</label></div>
+        <ul id="answerList"></ul><button class="secondary" id="moreAnswers">もっと見る</button>
+    </dialog>
     <main class="container">
-        <section id="passwordView" class="card">
-            <h3>アクセス制限</h3>
-            <input type="password" id="passwordInput" class="select" placeholder="パスワード">
-            <button id="passwordBtn" class="primary">ログイン</button>
-            <p id="passwordError" class="status errorText"></p>
+        <section id="passwordView" class="card login">
+            
+            <img src="landscape.svg" alt="" width="500" height="156">
+            <form onsubmit="return false">
+                <h2>英語学習にログイン</h2>
+                <label for="passwordInput">パスワード</label>
+                <input type="password" id="passwordInput" class="select" autocomplete="current-password" placeholder="パスワードを入力">
+                <button type="submit" id="passwordBtn" class="primary">ログイン</button>
+                <p id="passwordError" role="alert"></p>
+            </form>
         </section>
 
         <section id="modeSelectionView" class="card hidden">
-            <h3>モードを選択</h3>
+            <section class="summary">
+                <div class="spread"><strong id="todayDate"></strong><button data-history class="plain">学習記録 ›</button></div>
+                <div class="goalLine"><strong id="todayTotal"></strong><span id="goalText"></span></div>
+                <progress id="goalBar" aria-label="本日の目標達成度"></progress>
+                <div class="numbers" id="todayMetrics"></div>
+            </section>
+            <button class="primary" id="continueStudy" hidden><span>前回の続きから<small id="continueLabel"></small></span><span aria-hidden="true">▶</span></button>
+            <div class="duePanel">
+                <div><strong id="dueCount"></strong><small id="dueText"></small></div>
+                <button id="reviewNow" class="primary">復習する</button>
+            </div>
+            <div class="spread mapHeading"><h3>学習メニュー</h3><button class="plain" data-map>習得率マップ ›</button></div>
             
             <div class="mode-grid">
                 <button id="selectVocabBtn" class="mode-card">
-                    <span class="mode-icon">📖</span><br>単語
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg></span>単語学習
                 </button>
-                <button id="selectGrammarBtn" class="mode-card">
-                    <span class="mode-icon">✍️</span><br>文法
+                <button id="homeListen" class="mode-card"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="12" width="5" height="9" rx="2"/><rect x="17" y="12" width="5" height="9" rx="2"/></svg></span>リスニング</button>
+                <button id="selectGrammarBtn" class="mode-card disabled-mode" disabled>
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 5L19 10M4 20L9 19L22 6L18 2L5 15Z M14 20H22"/></svg></span>英文法
                 </button>
-                <button id="selectInterpretationGameBtn" class="mode-card">
-                    <span class="mode-icon">🎮</span><br>英文解釈ゲーム
+                <button id="selectInterpretationGameBtn" class="mode-card disabled-mode" disabled>
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 6H17Q21 6 22 17Q22 21 18 18L16 16H8L6 18Q2 21 2 17Q3 6 7 6Z M6 11H10M8 9V13M15 12H15.3M18 10H18.3"/></svg></span>英文解釈
                 </button>
             </div>
             
-            <div class="announcement-box">
-                <div class="announcement-header">
-                    <span class="announcement-icon">📢</span>
-                    <h4>お知らせ</h4>
-                </div>
+            <details class="fold" id="notices"><summary>お知らせ <small id="noticeDate"></small></summary>
                 <ul class="announcement-list" id="announcementList">
                     <!-- アップデート内容はannouncements.csvから読み込まれます -->
                 </ul>
-            </div>
+                <details id="olderNotices" hidden><summary>過去のお知らせ</summary><ul class="announcement-list" id="olderList"></ul></details>
+            </details>
         </section>
 
+        <section id="masteryView" class="card hidden">
+            <div class="spread"><button class="plain" id="mapBack">‹ 戻る</button><h2>習得率マップ</h2></div>
+            <select class="select" aria-label="教材を選択" id="mapBook"></select>
+            <div id="mapSummary" aria-live="polite"></div>
+            <details class="mapHelp"><summary>習得の判定について</summary>
+                同じ教材の同じ番号で、ヒントなしのクイズに3回連続正解すると習得済みです。誤答やカードでの「苦手単語へ」は連続記録をリセットします。「覚えた」は学習中に数え、クイズの正答率には含めません。苦手リストに残っている間は苦手と表示します。
+            </details>
+            <div id="mapControls">
+                <label for="mapRange">出題範囲</label>
+                <select id="mapRange" class="select"></select>
+                <div id="mapFilter" aria-label="習得状況で絞り込み"></div>
+                <div class="spread mapActions">
+                    <select id="mapMode" class="select" aria-label="出題形式">
+                        <option value="enToJa">英→日 4択</option><option value="jaToEn">日→英 4択</option><option value="typing">書き取り</option>
+                    </select>
+                    <button class="primary" id="mapStart">出題</button>
+                </div>
+                <div class="spread"><p id="mapMatch" role="status"></p><button class="plain" id="mapSwitch">単語一覧 ›</button></div>
+                <div id="mapList"></div>
+                <button id="mapMore" class="secondary" hidden>次の50語を表示</button>
+            </div>
+        </section>
         <section id="vocabStudySelectionView" class="card hidden">
-            <h3>単語学習を選択</h3>
+            <div class="spread mapHeading"><h3>単語学習を選択</h3><button class="plain" data-map>習得率マップ ›</button></div>
+            <button id="openAudio" class="deckLink">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 27v-4a18 18 0 0 1 36 0v4M19 23v8m5-14v20m5-14v8"/><rect x="4" y="24" width="9" height="15" rx="4"/><rect x="35" y="24" width="9" height="15" rx="4"/></svg>
+                <span>リスニング<small>聞き取り・ディクテーション・連続再生</small></span><span>›</span>
+            </button>
+            <button id="openCards" class="deckLink">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <rect x="3" y="10" width="29" height="34" rx="5" transform="rotate(-12 3 10)" fill="#91d5be"/>
+                    <rect x="13" y="6" width="29" height="36" rx="5" transform="rotate(7 13 6)" fill="white"/>
+                    <path d="M18 31l6-14 4 15m-8-6 7 1m4 4 4-5m-3 1 3 4" stroke="#086e60" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span>暗記カード<small>例文・語法・派生語を確認</small></span><span>›</span>
+            </button>
             <div class="mode-grid">
                 <button id="selectNormalVocabBtn" class="mode-card">
                     <span class="mode-icon">📖</span><br>単語学習
@@ -72,12 +151,107 @@
             <button id="backToModeFromVocabStudyBtn" class="secondary" style="margin-top: 15px;">戻る</button>
         </section>
 
+        <section id="listeningView" class="card hidden">
+            <div id="earSetup">
+                <div class="spread"><button id="earExit" class="plain">‹ 戻る</button><h2>リスニング</h2></div>
+                <label>教材<select class="select" id="earBook"></select></label>
+                <label>学習モード<select class="select" id="earMode">
+                    <option value="ja">音声 → 日本語（4択）</option><option value="en">音声 → 英語（4択）</option>
+                    <option value="dict">ディクテーション（英語入力）</option><option value="sentence">例文リスニング（英単語4択）</option>
+                    <option value="stream">連続再生（英語 → 日本語）</option>
+                </select></label>
+                <div class="earRow"><label>開始番号<input class="select" type="number" min="1" id="earFrom"></label><label>終了番号<input class="select" type="number" min="1" id="earTo"></label></div>
+                <details class="fold" id="earExtras"><summary>再生速度・繰り返し・シャッフル</summary>
+                <div class="earRow">
+                    <label>再生速度<select class="select" id="earRate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
+                    <label>再生回数<select class="select" id="earTimes"><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+                    <label>間隔（秒）<select class="select" id="earGap"><option>0</option><option>0.5</option><option selected>1</option><option>2</option><option>3</option><option>5</option></select></label>
+                </div>
+                <label><input type="checkbox" id="earShuffle"> シャッフル</label>
+                </details>
+                <small id="earInfo" role="status"></small>
+                <button class="primary" id="earStart">開始</button>
+            </div>
+            <div id="earPlay" hidden>
+                <div class="spread"><button id="earStop" class="plain">‹ 設定へ</button><b id="earProgress"></b></div>
+                <progress id="earBar" aria-label="進捗"></progress>
+                <h3 id="earTask"></h3>
+                <button class="secondary" id="earReplay">▶ もう一度聞く</button>
+                <div id="earError" role="alert"></div>
+                <div id="earOptions"></div>
+                <form id="earForm" hidden><input class="select" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" id="earText" maxlength="300" placeholder="聞こえた英語を入力" aria-label="英語で解答"><button class="primary">答え合わせ</button></form>
+                <button class="plain" id="earPass">わからない</button>
+                <div id="earFeedback" aria-live="polite"></div>
+                <button class="plain" id="earDetail">単語の詳細 ›</button>
+                <div class="earRow"><button class="secondary" id="earPrev">‹ 前へ</button><button class="primary" id="earNext">次へ ›</button></div>
+            </div>
+            <div id="earDone" hidden><h2>リスニング完了</h2><p id="earResult"></p>
+                <button id="earRetry" class="primary">間違えた単語で再挑戦</button>
+                <button id="earReset" class="secondary">設定に戻る</button></div>
+        </section>
+        <section id="cardsView" class="card hidden">
+            <div id="deckSetup">
+                <h3>暗記カード</h3>
+                <button class="secondary" id="deckResume" hidden>続きから</button>
+                <label class="label" for="deckBook">教材</label><select id="deckBook" class="select"></select>
+                <div class="spread">
+                    <label>開始番号<input id="deckFrom" class="select" type="number" min="1"></label>
+                    <label>終了番号<input id="deckTo" class="select" type="number" min="1"></label>
+                </div>
+                <select id="deckBlock" class="select" aria-label="100語ごとの範囲"></select>
+                <label class="label" for="deckDirection">表に表示する言葉</label>
+                <select class="select" id="deckDirection"><option value="enToJa">英語 → 日本語</option><option value="jaToEn">日本語 → 英語</option></select>
+                <div class="spread deckCheck"><label><input id="deckShuffle" type="checkbox"> シャッフル</label><label><input id="deckWeak" type="checkbox"> 苦手単語のみ</label></div>
+                <details class="fold" id="deckExtras"><summary>お気に入り・自動めくり・発音・赤シート</summary>
+                <div class="deckPrefs">
+                    <label><input id="deckFavOnly" type="checkbox"> お気に入りのみ</label>
+                    <label><input id="deckVoice" type="checkbox"> 英語を自動発音</label>
+                    <label><input id="deckMask" type="checkbox"> 赤シート</label>
+                    <label>自動めくり<select id="deckDelay" class="select"><option value="0">オフ</option><option value="2">2秒</option><option value="3">3秒</option><option value="5">5秒</option><option value="8">8秒</option></select></label>
+                </div>
+                </details>
+                <p id="deckInfo" role="status"></p>
+                <button class="primary" id="deckStart">カードを始める</button>
+
+                <button class="secondary" id="deckExit">戻る</button>
+            </div>
+            <div id="deckPlay" hidden>
+                <div class="spread"><button class="plain" id="deckStop">‹ 設定へ</button><b id="deckProgress"></b></div>
+                <progress id="deckBar" aria-label="カードの進捗"></progress>
+                <div class="spread"><small id="deckLabel"></small><button class="plain" id="cardSound">発音を聞く</button></div>
+                <div class="spread deckTools"><button id="deckStar" class="plain"></button><small id="deckBadge">苦手登録済み</small><button class="plain" id="deckSheet">赤シート</button><button class="plain" id="deckPause" hidden>一時停止</button></div>
+                <button id="deckFront" aria-live="polite" type="button">
+                    <span class="flipSheet">
+                        <span class="deckFace" id="deckQuestion"><strong id="cardPrompt"></strong><small>タップして答えを見る</small></span>
+                        <span class="deckFace" id="deckAnswer" aria-hidden="true"><strong id="cardMeaning"></strong><small id="cardAdvance">タップで次へ</small></span>
+                    </span>
+                </button>
+                <small class="swipeNote">左スワイプで次へ　右で前へ</small>
+                <div class="spread deckNav">
+                    <button id="deckPrevious" class="plain">‹ 戻る</button>
+                    <button id="cardDetail" class="plain" hidden>単語の詳細 ›</button>
+                </div>
+                <div id="deckBack" hidden>
+                    <div class="spread grades"><button id="again" class="secondary">苦手単語へ</button><button id="known" class="primary">覚えた</button></div>
+                </div>
+            </div>
+            <div id="deckDone" hidden>
+                <h3>ひと通り完了！</h3><p id="deckResult"></p>
+                <button class="primary" id="deckRetry">今回の苦手単語を復習</button>
+                <button class="secondary" id="deckReset">範囲を選び直す</button>
+                <button class="secondary" id="deckHome">ホームへ</button>
+            </div>
+        </section>
+        <dialog id="wordDialog" aria-label="単語詳細">
+            <div class="spread"><strong>単語詳細</strong><button id="closeWord" class="plain">閉じる ×</button></div>
+            <div id="quizNotes"></div>
+        </dialog>
         <section id="menuView" class="card hidden">
             <h3 style="margin:0 0 10px;">単語学習設定</h3>
             <div class="weak-setting-box">
                 <div class="rangeRow">
                     <button id="openWeakListBtn" class="secondary small">苦手単語一覧(<span id="weakCount">0</span>)</button>
-                    <button id="clearHistoryBtn" class="secondary danger small normal-vocab-only">履歴削除</button>
+                    <button class="secondary small" data-history>学習記録</button>
                 </div>
             </div>
 
@@ -123,7 +297,8 @@
                 </div>
             </div>
             
-            <div class="toggle-row">
+            <details class="fold" id="quizExtras"><summary>音声・苦手モード</summary>
+                <div class="toggle-row">
                 <label class="setting-toggle weak-mode-toggle">
                     <input type="checkbox" id="weakModeCheck">
                     <span class="setting-slider"></span>
@@ -136,7 +311,8 @@
                 </label>
             </div>
 
-            <div class="quiz-mode-box normal-vocab-only">
+            </details>
+                <div class="quiz-mode-box normal-vocab-only">
                 <label class="label">出題方向</label>
                 <div class="segmented-control">
                     <button type="button" class="segment-btn active" data-vocab-direction="enToJa">英語 → 日本語</button>
@@ -155,7 +331,8 @@
             <button id="startBtn" class="primary">開始</button>
             <button id="backToVocabStudySelectionBtn" class="secondary" style="margin-top: 10px;">戻る</button>
 
-            <div class="guide-box normal-vocab-only">
+            <details class="fold" id="vocabGuide"><summary>使い方・ご利用にあたって</summary>
+                <div class="guide-box normal-vocab-only">
                 <h4 style="color:var(--red);">⚠️ ご利用にあたって</h4>
                 <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; text-align: left;">
                     本アプリは『ターゲット1900』『ターゲット1400』等の公式アプリではありません。
@@ -169,7 +346,7 @@
                     <li><strong style="color:var(--red);">GRIT 2500について：</strong> 現在、<strong>801番から1400S番</strong>までがテスト可能です。それ以外の範囲を入力すると正しく機能しない可能性があります。</li>
                     <li><strong>範囲指定：</strong> 学習した単語番号の範囲を入力してください。</li>
                     <li><strong>出題方向：</strong> 英語から日本語、日本語から英語のどちらでも出題できます。日本語から英語を選んだ場合は、4択問題と書き取り問題を選べます。</li>
-                    <li><strong>苦手モード：</strong> 英語から日本語の問題で間違えた単語だけを出題します。苦手モードを選ぶと、出題方向は自動的に英語から日本語に固定されます。苦手単語一覧では正答率・連続正解・最終学習日を確認できます。</li>
+                    <li><strong>苦手モード：</strong> すべての形式で間違えた単語が対象です。ホームの自動復習では元の形式で練習できます。苦手モードを選ぶと、出題方向は自動的に英語から日本語に固定されます。苦手単語一覧では正答率・連続正解・最終学習日を確認できます。</li>
                     <li><strong>制限時間：</strong> 設定した時間内に答えてください。<strong>時間を過ぎると自動的に不正解</strong>となります。</li>
                 </ul>
                 <p class="caution-text">⚠️ 画面が動かない場合は再読み込みしてください。</p>
@@ -179,7 +356,8 @@
                     <button id="backToModeBtn" class="secondary">学習モード選択へ戻る</button>
                 </div>
             </div>
-        </section>
+        </details>
+                </section>
 
         <section id="quizView" class="card hidden">
             <div id="progressText" class="progress-info"></div>
@@ -197,6 +375,7 @@
                 <input id="typingAnswerInput" class="typing-input" type="text" lang="en" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="英単語を入力">
                 <button id="pronounceHintBtn" class="secondary small" type="button">発音を聞く</button>
             </div>
+            <button class="plain" id="quizDetail" hidden>例文・語法・派生語を見る ›</button>
             <div id="explanationBox" class="explanation-box hidden">
                 <div class="explanation-header">💡 解説</div>
                 <div id="explanationText" class="explanation-text"></div>
@@ -214,6 +393,7 @@
                 <ul id="wrongList"></ul>
             </div>
             <button id="restartBtn" class="primary">設定へ</button>
+            <button class="secondary" id="resultHome">ホームへ</button>
         </section>
 
         <section id="interpretationGameView" class="card hidden">
@@ -262,7 +442,7 @@
             </div>
 
             <div id="pattern1QuestionView" class="hidden">
-                <h3>第1文型</h3>
+                <h3 id="patternViewTitle">第1文型</h3>
                 <div id="interpretationProgress" class="progress-info"></div>
                 <div id="interpretationPrompt" class="interpretation-prompt"></div>
                 <div id="interpretationSentence" class="interpretation-sentence" aria-label="英文をタップ"></div>
@@ -307,54 +487,43 @@
         </section>
 
         <section id="grammarFillCategoryView" class="card hidden">
-            <h3>項目を選択</h3>
+            <h3>英文法の単元を選択</h3>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
                 <button class="grammar-category-btn mode-card" data-category="tense">
                     <span class="mode-icon">⏰</span><br>時制
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="passive">
-                    <span class="mode-icon">🔄</span><br>受動態<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="passive">
+                    <span class="mode-icon">🔄</span><br>受動態
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="modal">
-                    <span class="mode-icon">💪</span><br>助動詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="modal">
+                    <span class="mode-icon">💪</span><br>助動詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="infinitive">
-                    <span class="mode-icon">∞</span><br>不定詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="infinitive">
+                    <span class="mode-icon">∞</span><br>不定詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="gerund">
-                    <span class="mode-icon">📝</span><br>動名詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="gerund">
+                    <span class="mode-icon">📝</span><br>動名詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="participle">
-                    <span class="mode-icon">✂️</span><br>分詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="participle">
+                    <span class="mode-icon">✂️</span><br>分詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="subjunctive">
-                    <span class="mode-icon">🎭</span><br>仮定法<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="subjunctive">
+                    <span class="mode-icon">🎭</span><br>仮定法
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="comparison">
-                    <span class="mode-icon">📊</span><br>比較<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="comparison">
+                    <span class="mode-icon">📊</span><br>比較
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="relative">
-                    <span class="mode-icon">🔗</span><br>関係詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="relative">
+                    <span class="mode-icon">🔗</span><br>関係詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="pronoun">
-                    <span class="mode-icon">👤</span><br>代名詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="pronoun">
+                    <span class="mode-icon">👤</span><br>代名詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="conjunction">
-                    <span class="mode-icon">🔗</span><br>接続詞<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="conjunction">
+                    <span class="mode-icon">🔗</span><br>接続詞
                 </button>
-                <button class="grammar-category-btn mode-card disabled-mode" data-category="special">
-                    <span class="mode-icon">⭐</span><br>強調・倒置<br>省略・代用<br>
-                    <small>(準備中)</small>
+                <button class="grammar-category-btn mode-card" data-category="special">
+                    <span class="mode-icon">⭐</span><br>強調・倒置<br>省略・代用
                 </button>
             </div>
             <button id="backToGrammarTypeBtn" class="secondary" style="margin-top: 15px;">戻る</button>
@@ -365,12 +534,12 @@
 
             <label class="label">難易度</label>
             <select id="grammarDifficultySelect" class="select">
-                <option value="basic">基礎</option>
-                <option value="standard" selected>標準</option>
-                <option value="advanced">応用</option>
+                <option value="basic" data-label="基礎">基礎</option>
+                <option value="standard" data-label="標準" selected>標準</option>
+                <option value="advanced" data-label="応用">応用</option>
             </select>
 
-            <label class="label">出題数</label>
+            <label class="label">出題数（収録数が少ない場合は全問）</label>
             <select id="grammarCountInput" class="select">
                 <option value="5">5問</option>
                 <option value="10">10問</option>
@@ -397,7 +566,25 @@
             <ul id="fullWeakList" style="list-style:none; padding:0; text-align:left;"></ul>
         </div>
     </div>
-    <script src="csv-data.js?v=20260514-typing-nowrap"></script>
-    <script src="app.js?v=20260514-typing-nowrap"></script>
+    <script src="csv-data.js"></script>
+    <script src="interpretation-data.js"></script>
+    <script src="js/materials.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/review.js"></script>
+    <script src="js/interpretation.js"></script>
+    <script src="js/typing.js"></script>
+    <script src="js/vocabulary.js"></script>
+    <script src="js/grammar.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/study.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/continue.js"></script>
+    <script src="js/listen.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/mastery.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
