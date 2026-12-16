@@ -291,6 +291,8 @@ el("wordDialog").onclose=()=>{clearTimeout(speechTimer);window.speechSynthesis?.
     };
     el("cardDetail").onclick=()=>{if(frame)return;clearTimeout(timer);showWord(current());};
     el("wordDialog").addEventListener("close",()=>{if(!el("deckPlay").hidden)schedule();});
+    const CARD_SWIPE_ENABLED=false; // true で紙めくりとスワイプ案内を復元
+    document.querySelector("#deckPlay .swipeNote").hidden=!CARD_SWIPE_ENABLED;
     const face=el("deckFront");
     const paper=node("span",""),preview=node("span",""),curl=node("span",""),shade=node("span","");
     const title=node("strong",""),caption=node("small","");
@@ -356,7 +358,7 @@ el("wordDialog").onclose=()=>{clearTimeout(speechTimer);window.speechSynthesis?.
         face.setPointerCapture(ev.pointerId);clearTimeout(timer);
     };
     face.onpointermove=ev=>{
-        if(!touch||frame||touch.id!==ev.pointerId)return;
+        if(!CARD_SWIPE_ENABLED||!touch||frame||touch.id!==ev.pointerId)return;
         const dx=ev.clientX-touch.x,dy=ev.clientY-touch.y;
         if(!swiped&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2))return;
         swiped=true;drag(dx);
@@ -368,6 +370,8 @@ el("wordDialog").onclose=()=>{clearTimeout(speechTimer);window.speechSynthesis?.
         if(!touch||frame||touch.id!==ev.pointerId)return;
         const dx=ev.clientX-touch.x,dy=ev.clientY-touch.y;
         if(Math.hypot(dx,dy)>=8)swiped=true;
+        // Keep drag detection so that a swipe never counts as a tap.
+        if(!CARD_SWIPE_ENABLED){resetPaper();schedule();return;}
         if(swiped)drag(dx);
         settle(Math.abs(dx)>=48&&Math.abs(dx)>=Math.abs(dy)*1.4&&(dx<0||index>0));
     };
